@@ -12,3 +12,7 @@ class Ring:
 
     def get(self):
         return self.items.pop(0)
+
+    def peek(self):
+        """The oldest item. The ring stays as it is."""
+        return self.items.pop(0)
