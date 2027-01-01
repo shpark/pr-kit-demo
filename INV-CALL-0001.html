@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>INV-CALL-0001 An item that is removed from the ring is returned to the cal</title><style>:root{color-scheme:light dark;--fg:#1c1c1c;--bg:#fff;--soft:#666;--line:#d5d5d5;--fill:#f5f5f5;--link:#0b57b0;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--fg:#e6e6e6;--bg:#161616;--soft:#a0a0a0;--line:#3a3a3a;--fill:#222;--link:#8ab8f5;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:24px 20px 80px;font:16px/1.55 system-ui,"Noto Sans KR",sans-serif;color:var(--fg);background:var(--bg);overflow-wrap:anywhere}
+a{color:var(--link)}h1{font-size:1.6rem;line-height:1.35;margin:.4em 0}h2{font-size:1.15rem;margin:2em 0 .5em}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}thead th{background:var(--fill)}
+.count{width:auto}.count td{text-align:right}.m{display:none}.soft{color:var(--soft);font-size:.875rem}.bad{color:var(--bad)}
+.list{table-layout:fixed}.g{width:88px}.g span{position:sticky;top:56px;display:block}.id{width:132px}.by{width:26%}.src{width:130px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;display:flex;gap:8px;flex-wrap:wrap}
+button,.up{font:inherit;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);text-decoration:none;display:inline-flex;align-items:center}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--fg);color:var(--bg)}:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+tr{scroll-margin-top:64px}tr:target{background:var(--fill)}.js .bar{display:flex}.bar{display:none}.hide{display:none!important}
+.info{table-layout:fixed}.info th{width:160px;background:var(--fill)}img{max-width:100%}blockquote{margin:.3em 0;padding-left:12px;border-left:3px solid var(--line)}
+@media(max-width:720px){body{padding:16px 14px 60px}.list thead{display:none}.list,.list tbody,.list tr{display:block}.list td{display:block;width:auto;border:0;padding:3px 0}
+.list tr{border-bottom:1px solid var(--line);padding:8px 0}.list th.g{display:none}.list .m{display:inline}.list td[data-l]:not([data-l=""])::before{content:attr(data-l) ": ";color:var(--soft)}.info th{width:104px}}</style></head><body>
+<p><a class="up" href="index.html#INV-CALL-0001">↑ All invariants</a></p><p class="soft">INV-CALL-0001 · Critical · <span class="">no known violation</span></p><h1>An item that is removed from the ring is returned to the caller.</h1>
+<h2>When broken</h2><p>Items that were put in are lost, and nobody can get them back.</p>
+<table class="info"><tbody><tr><th>Scope</th><td>Also when a call that removes several items fails part way.</td></tr><tr><th>Domain</th><td>What a call promises, What the ring holds</td></tr><tr><th>Impact</th><td>wrong-data</td></tr><tr><th>Recovery</th><td>manual</td></tr><tr><th>First seen in</th><td>silent</td></tr><tr><th>Broken by</th><td>A call that removes several items and raises before it returns them.</td></tr><tr><th>Name</th><td>removed-item-is-returned</td></tr><tr><th>Sources</th><td><a href="https://github.com/shpark/pr-kit-demo/pull/3#pullrequestreview-6581819364">demo#3</a>, <a href="https://github.com/shpark/pr-kit-demo/pull/2#pullrequestreview-6581818706">demo#2</a></td></tr></tbody></table>
+<h2>Proposed</h2><ul><li><b>weaken</b>: An item that is removed from the ring is returned to the caller, unless the purpose of the call is to discard items.<br><span class="soft">clear() empties the ring and returns nothing, which is its stated purpose. The sentence as it stands would forbid every call that discards items on purpose. · <a href="https://github.com/shpark/pr-kit-demo/pull/1#pullrequestreview-6581819559">demo#1</a></span></li></ul>
+<h2>History</h2><ul><li>2027-01-01 · Found in <a href="https://github.com/shpark/pr-kit-demo/pull/2#pullrequestreview-6581818706">demo#2</a></li><li>2027-01-01 · Holds in <a href="https://github.com/shpark/pr-kit-demo/pull/3#pullrequestreview-6581819364">demo#3</a></li></ul>
+<h2>Violations</h2><ul><li><b>in-pr</b> demo#2: drain(n) raises IndexError when the ring holds fewer than n items, and the items already removed are lost.</li></ul>
+<h2>Evidence</h2><ul><li><code>ring.py Ring.get()</code></li></ul><h2>How to check</h2><p>Ask for more items than the ring holds, then compare what was returned and what is left with what was put in.</p>
+</body></html>
