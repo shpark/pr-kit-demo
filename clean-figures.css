@@ -1,0 +1,137 @@
+/* Clean datasheet-style figures. Inline SVG takes the text colour of the page through currentColor.
+   Set --figure-bg to the page background (default: the --bg of mdBook, or the standard background of the browser).
+   Dark pages: set color-scheme on the page, as mdBook does. Without it, a dark page gets the colours for a light one. */
+/* --min: smallest readable width of the figure. A narrower column scrolls; circuits set their own --min. */
+.diagram { --min: 680px; container-type: inline-size; margin: 1.5em 0; overflow-x: auto; }
+.diagram svg { display: block; margin-inline: auto; width: 100%; min-width: var(--min); height: auto; color: inherit; }
+.diagram figcaption { font-size: .85em; opacity: .85; margin: .4em auto 0; width: fit-content; position: sticky; left: 0; }
+/* Blocks wider than a centred text column. They leave it on both sides, as far as the window allows; the text keeps its width.
+   .wide: one large figure, see Fig.wide(). .side-by-side: figures in two or more columns, and below each other in a narrow window. */
+.diagram.wide, .side-by-side { width: min(var(--max, 1560px), 100vw - 28px); margin-left: 50%; transform: translateX(-50%); }
+.diagram.wide figcaption { max-width: 760px; margin-inline: auto; }
+.side-by-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column, 700px)), 1fr)); gap: 0 40px; }
+.side-by-side > .diagram.wide { width: auto; margin-left: 0; transform: none; }   /* stays in its column, and scrolls there */
+/* Scroll hint. Its height is 0 unless the column (100cqw) is narrower than --min. */
+.diagram::before { content: "Scroll sideways to see the whole figure."; content: "Scroll sideways to see the whole figure." / "";
+  display: block; overflow: hidden; position: sticky; left: 0; font-size: .85em; line-height: 1.6; font-style: italic;
+  max-height: clamp(0px, (var(--min) - 100cqw) * 999, 3.2em); }
+:lang(ko) .diagram::before { content: "옆으로 밀면 그림 전체가 보입니다."; content: "옆으로 밀면 그림 전체가 보입니다." / ""; }
+:lang(ko) :is(.diagram figcaption, .quiz) { word-break: keep-all; overflow-wrap: break-word; }      /* Korean: a new line starts at a space */
+/* One style for all figures, like a datasheet: one letter size, one line width, black and grey first. */
+.dia text { fill: currentColor; font: 14px "Open Sans", Pretendard, system-ui, sans-serif; }
+svg.dia text { font-family: var(--figure-font, "Open Sans", Pretendard, system-ui, sans-serif); }   /* a theme may set the font; SVG files do not get this line */
+.diagram { font-family: var(--figure-font, inherit); }   /* the caption, like the labels */
+.dia .name { font-weight: 600; }                       /* names of blocks and states */
+.dia .num { font-variant-numeric: tabular-nums; }
+.dia .small, .dia .sub { font-size: 12px; }
+.dia .lab { paint-order: stroke; stroke: var(--figure-bg, var(--bg, #fff)); stroke-width: 4px; stroke-linejoin: round; }  /* text on a grid or guide */
+.dia .wave { stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linejoin: round; }
+.dia .second { stroke-dasharray: 7 4; } .dia .third { stroke-dasharray: 2 4; }   /* second and third curve */
+.dia .axis, .dia .dimline { stroke: currentColor; stroke-width: 1; fill: none; }
+.dia .grid { stroke: currentColor; stroke-width: 1; opacity: .2; fill: none; }
+.dia .guide { stroke: currentColor; stroke-width: 1; opacity: .65; stroke-dasharray: 4 4; fill: none; }
+.dia .dot { fill: currentColor; stroke: none; }
+.dia .blank { fill: var(--figure-bg, var(--bg, #fff)); stroke: none; }
+.dia .shade { fill: currentColor; fill-opacity: .12; stroke: none; }
+.dia .key { fill: currentColor; fill-opacity: .28; stroke: none; }   /* the one term of a calculation that matters */
+.dia .changing, .dia .bar { fill: currentColor; fill-opacity: .12; stroke: currentColor; stroke-width: 1.6; }
+.dia .unknown { fill: currentColor; fill-opacity: .3; stroke: currentColor; stroke-width: 1.6; }
+.dia .window { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 2 2; }   /* setup and hold time */
+/* Colour is the exception: add blue, orange or red to the class of one area, curve or point ("bar red", "wave second blue"). Readable on light and dark. */
+.dia .blue { --hue: var(--figure-blue, #2a7fc1); } .dia .orange { --hue: var(--figure-orange, #c77700); } .dia .red { --hue: var(--figure-red, #d0402b); }
+.dia path:is(.blue, .orange, .red) { stroke: var(--hue); } .dia path.bar:is(.blue, .orange, .red) { fill: var(--hue); fill-opacity: .28; stroke: currentColor; }
+.dia rect:is(.blue, .orange, .red) { fill: var(--hue); fill-opacity: .28; }
+.dia .dot:is(.blue, .orange, .red) { fill: var(--hue); stroke: none; }
+/* Dark pages. light-dark() takes its second colour where the color-scheme of the page is dark. The rules above are the light
+   ones, and all that an SVG file or an old browser gets: only lines that start with ".dia " go into SVG files, so keep these indented. */
+@supports (color: light-dark(#000, #fff)) {
+  .dia .lab { stroke: var(--figure-bg, var(--bg, Canvas)); }
+  .dia .blank { fill: var(--figure-bg, var(--bg, Canvas)); }
+  .dia :is(.shade, .changing, .bar) { fill: light-dark(color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, currentColor 16%, transparent)); fill-opacity: 1; }
+  .dia .blue { --hue: var(--figure-blue, light-dark(#2a7fc1, #5aa9e6)); }
+  .dia .orange { --hue: var(--figure-orange, light-dark(#c77700, #e59a30)); }
+  .dia .red { --hue: var(--figure-red, light-dark(#d0402b, #f0705a)); }
+  .dia :is(rect, path.bar):is(.blue, .orange, .red) { fill: light-dark(color-mix(in srgb, var(--hue) 28%, transparent), color-mix(in srgb, var(--hue) 24%, transparent)); fill-opacity: 1; }   /* a brighter hue, so less of it: text on it needs contrast */
+}
+/* Tables of values, for pages without a table style of their own: <div class="scroll"><table class="data">. mdBook and GitHub have one: write a Markdown table there.
+   Only horizontal lines. Numbers stand on the right, row names on the left; cells of words get class="text".
+   tr.group starts a group of rows (thin line above). tr.alt is the second of two rows to compare (grey), such as "after" below "before". */
+.scroll:has(> table.data) { overflow-x: auto; }
+table.data { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+table.data :is(thead, tbody) :is(tr, tr:hover), table.data thead { background: none; border: 0; }
+table.data caption { text-align: left; font-size: .88em; padding: 4px 0; }
+table.data :is(th, td) { padding: 4px 9px; border: 0; background: none; text-align: right; white-space: nowrap; vertical-align: top; }
+table.data th { font-weight: 600; }
+table.data :is(tbody th, thead th:first-child, .text) { text-align: left; }
+table.data thead th { border-bottom: 1.6px solid; vertical-align: bottom; }
+table.data tbody tr.group:not(:first-child) > * { border-top: 1px solid; }
+table.data tr.alt > td { background: color-mix(in srgb, currentColor 9%, transparent); }
+table.data th small { display: block; font-size: .8em; font-weight: 400; opacity: .88; }
+/* Code: <pre tabindex="0"><code class="language-c">. scripts/finish.py puts a <span class="hl-keyword"> and so on around the words.
+   Black and grey: keywords are bold, comments and strings in italics, and comments a little grey. A theme gives colours by the variables, and paper takes them away. */
+.hl-keyword { font-weight: 600; color: var(--code-keyword, inherit); }
+.hl-comment { font-style: italic; color: var(--code-comment, color-mix(in srgb, currentColor 78%, transparent)); }
+.hl-string { font-style: italic; color: var(--code-string, inherit); }
+.hl-number { color: var(--code-number, inherit); } .hl-type { color: var(--code-type, inherit); } .hl-function { color: var(--code-function, inherit); }
+pre:has([class^="hl-"]) { overflow-x: auto; }   /* a long line scrolls */
+/* Console output and logs: language-console, language-log. <span class="bad"> is for the words that show the error. A long line of a log wraps. */
+code:is(.language-console, .language-log, .is-console, .is-log) .hl-comment { font-style: normal; }
+pre code .bad { font-weight: 600; color: var(--figure-red, #d0402b); }
+@supports (color: light-dark(#000, #fff)) { pre code .bad { color: color-mix(in srgb, var(--figure-red, light-dark(#d0402b, #f0705a)) 78%, currentColor); } }   /* a little ink, for the contrast of letters */
+pre:has(> code:is(.language-log, .is-log)) { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* <details>: a thin box, so that the reader sees that there is more to open. The whole closed box can be clicked. A quiz has its own style. */
+details:not(.quiz details) { margin: 20px 0; border: 1px solid var(--cf-frame, currentColor); padding: 8px 14px; }
+details:not(.quiz details) > summary { cursor: pointer; margin: -8px -14px; padding: 8px 14px; }
+details[open]:not(.quiz details) > summary { margin-bottom: 0; }
+/* Glossary: <dl class="terms"><dt>word</dt><dd>meaning</dd></dl> before the first section. scripts/finish.py puts it into a closed <details>. Paper shows it open. */
+dl.terms { margin: 12px 0 4px; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0 0 10px; }
+@media print { details:has(> dl.terms)::details-content { content-visibility: visible; block-size: auto; } }
+/* <p class="updated">Last updated: 2026-01-31 14:00 UTC</p> right below the h1. scripts/finish.py writes it. */
+.updated { font-size: 13px; margin: 0 0 1.2em; opacity: .88; }
+/* Contents list: <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#id">heading</a></li></ol></nav> after the first paragraph. scripts/finish.py writes it.
+   In a wide window it stands in the free space to the left of a centred text column of at most 820 px, and stays there while the reader scrolls.
+   class="toc in-text": it stays in the text, for a page with a block that is wider than the text and would pass under it. scripts/beside.js takes in-text away again. */
+.toc { margin: 1.6em 0; padding: 10px 0; border-block: 1px solid; font-size: .88em; line-height: 1.5; }
+.toc b { font-weight: 600; }
+.toc ol { margin: 4px 0 0; padding-left: 2.2em; }   /* room for two digits: beside the text, what stands out is cut */
+.toc ol.own { list-style: none; padding-left: 0; }   /* the headings bring their own numbers */
+.toc li { margin: 5px 0; }
+nav.toc a { color: inherit; text-decoration: none; }   /* nav: stronger than the link colour of catppuccin.css, which loads later */
+nav.toc a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+h2[id] { scroll-margin-top: 16px; }
+@media screen and (min-width: 1400px) {
+  .toc:not(.in-text) { position: fixed; top: 32px; right: calc(50% + 434px); width: 200px; margin: 0; padding: 0; border: 0; max-height: calc(100vh - 64px); overflow-y: auto; }
+}
+@media screen and (min-width: 1400px) { .toc.away { visibility: hidden; } }      /* scripts/beside.js sets it */
+/* Language switch at the top right of the text column, before the h1. Each language is a page of its own, so the switch is links and needs no script:
+   <nav class="languages" aria-label="Language"><a href="./" lang="en" hreflang="en" aria-current="page">EN</a><a href="ko/" lang="ko" hreflang="ko">KO</a></nav> */
+.languages { display: flex; justify-content: flex-end; margin: 0 0 12px; font-size: 13px; line-height: 1.5; }
+nav.languages a { padding: 5px 14px; border: 1px solid; color: inherit; text-decoration: none; }   /* nav: stronger than the link colour of catppuccin.css */
+nav.languages a + a { border-left: 0; }
+nav.languages a:first-child { border-radius: 4px 0 0 4px; }
+nav.languages a:last-child { border-radius: 0 4px 4px 0; }
+nav.languages a[aria-current] { font-weight: 600; background: color-mix(in srgb, currentColor 14%, transparent); }
+nav.languages a:not([aria-current]):hover { text-decoration: underline; text-underline-offset: 4px; }
+nav.languages a:focus-visible { outline: 2px solid; outline-offset: 2px; }
+@media print { .languages { display: none; } }
+/* On paper every figure is black on white, also when the reader prints from a dark theme with backgrounds on. */
+@media print {
+  .diagram, .navy .diagram, .coal .diagram, .ayu .diagram, html:not(.js) .diagram { --min: 0px !important; color-scheme: light; --figure-bg: #fff; color: #000; background: #fff; overflow: visible; break-inside: avoid; }
+  .diagram::before { display: none; }
+  pre:has([class^="hl-"]) { white-space: pre-wrap; }
+  pre code .bad { color: inherit; }
+  .scroll:has(> table.data) { overflow: visible; }   /* paper cannot scroll: the browser makes the page smaller */
+}
+/* Side note: <div class="with-note"><p>text</p><aside>note</aside></div>. In a wide window the note stands in the free space to the right of a centred
+   text column, level with the first line. In a narrow window it follows the text. Several paragraphs or a table: put them into one <div> before the <aside>. */
+.with-note { margin: 1em 0; }
+.with-note > :first-child { margin-block: 0; }
+.with-note > :is(div, aside) > :first-child { margin-top: 0; }
+.with-note > :is(div, aside) > :last-child { margin-bottom: 0; }
+.with-note > aside { margin-top: .7em; padding-left: 12px; border-left: 1px solid; font-size: .82em; line-height: 1.6; color: color-mix(in srgb, currentColor 88%, transparent); }
+@media (min-width: 1400px) {
+  .with-note { display: grid; grid-template-columns: 100% 240px; column-gap: 28px; align-items: start; }
+  .with-note > aside { margin-top: .25em; }
+}

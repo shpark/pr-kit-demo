@@ -1,0 +1,45 @@
+/* Catppuccin colours (https://catppuccin.com, palette 1.8.0, MIT) for a page and its figures, tables and quizzes.
+   Load it after clean-figures.css and quiz.css, and choose a flavour: <html data-theme="catppuccin-latte">.
+   Latte is light; frappe, macchiato and mocha are dark, from the least to the most. The flavour is fixed: it does not follow the system of the reader.
+   Fonts: Funnel Display for headings, Atkinson Hyperlegible Next for text, Open Sans for figures, Geist Mono for code; in Korean Pretendard, and Sarasa Term K for code.
+   catppuccin-fonts.css brings them, and catppuccin-fonts-ko.css the Korean ones; without these files, a page takes them from the system or falls back.
+   orange is the peach of Catppuccin. SVG files stay black on white.
+   Code: mauve keywords, green strings, peach numbers and constants, yellow types, blue functions, grey comments. The colours of Latte are too pale for letters,
+   so there they are darker, with the same hue, and in Frappe three are a little lighter: each has a contrast of 4.5 or more, also in a marked line. */
+[data-theme="catppuccin-latte"] { color-scheme: light; --figure-bg: #eff1f5; --ink: #4c4f69; --panel: #e6e9ef; --edge: #bcc0cc;
+  --figure-blue: #1e66f5; --figure-orange: #fe640b; --figure-red: #d20f39;
+  --code-keyword: #802ce4; --code-string: #1c7101; --code-number: #aa3f01; --code-type: #8b5501; --code-function: #0b55e3; --code-comment: #5c5f77;
+  --cf-key: #338022; --cf-warning: #b56f0b; --cf-line-tint: 6%; }   /* light lines, for the contrast of the code on them */
+[data-theme="catppuccin-frappe"] { color-scheme: dark; --figure-bg: #303446; --ink: #c6d0f5; --panel: #292c3c; --edge: #51576d;
+  --figure-blue: #8caaee; --figure-orange: #ef9f76; --figure-red: #e78284;
+  --code-keyword: #d2a6ee; --code-string: #a6d189; --code-number: #f4a47b; --code-type: #e5c890; --code-function: #98b6fb; --code-comment: #b5bfe2;
+  --cf-key: #a6d189; --cf-warning: #e5c890; }
+[data-theme="catppuccin-macchiato"] { color-scheme: dark; --figure-bg: #24273a; --ink: #cad3f5; --panel: #1e2030; --edge: #494d64;
+  --figure-blue: #8aadf4; --figure-orange: #f5a97f; --figure-red: #ed8796;
+  --code-keyword: #c6a0f6; --code-string: #a6da95; --code-number: #f5a97f; --code-type: #eed49f; --code-function: #8aadf4; --code-comment: #a5adcb;
+  --cf-key: #a6da95; --cf-warning: #eed49f; }
+[data-theme="catppuccin-mocha"] { color-scheme: dark; --figure-bg: #1e1e2e; --ink: #cdd6f4; --panel: #181825; --edge: #45475a;
+  --figure-blue: #89b4fa; --figure-orange: #fab387; --figure-red: #f38ba8;
+  --code-keyword: #cba6f7; --code-string: #a6e3a1; --code-number: #fab387; --code-type: #f9e2af; --code-function: #89b4fa; --code-comment: #a6adc8;
+  --cf-key: #a6e3a1; --cf-warning: #f9e2af; }
+/* Components: blue notes, yellow warnings, red dangers, green key points; mauve for the marked line and the open tab. Without a theme all of these are ink and grey.
+   The green and the yellow of Latte are darker, with the same hue, so that a sign stands out from the page. */
+[data-theme^="catppuccin-"] { --cf-note: var(--figure-blue); --cf-danger: var(--figure-red); --cf-accent: var(--code-keyword); --cf-sign: var(--figure-bg); --cf-tint: 13%;
+  --cf-panel: var(--panel); --cf-frame: color-mix(in srgb, var(--ink) 45%, transparent); }
+/* ---- scripts/book.py takes all colours above this line into an mdBook ---- */
+[data-theme^="catppuccin-"] { --links: var(--figure-blue); background: var(--figure-bg); color: var(--ink);
+  --text-font: "Atkinson Hyperlegible Next", Pretendard, system-ui, sans-serif; --figure-font: "Open Sans", Pretendard, system-ui, sans-serif; }
+[data-theme^="catppuccin-"] body { font-family: var(--text-font); }
+[data-theme^="catppuccin-"] :is(h1, h2, h3, h4, .toc b) { font-family: "Funnel Display", var(--text-font); }
+[data-theme^="catppuccin-"] :is(pre, code, kbd, samp) { font-family: "Geist Mono", "Sarasa Term K", ui-monospace, monospace; }
+:where([data-theme^="catppuccin-"]) :where(pre, :not(pre) > code, kbd, samp) { font-size: .9em; }
+:where([data-theme^="catppuccin-"]) :where(pre) { padding: 10px 12px; }
+[data-theme^="catppuccin-"] a { color: var(--links); }
+[data-theme^="catppuccin-"] :is(pre, code) { background: var(--panel); border-radius: 4px; }
+[data-theme^="catppuccin-"] :is(hr, blockquote) { border-color: var(--edge); }
+/* Paper is black on white in every flavour; "initial" gives the highlights their usual light colours back. */
+@media print {
+  [data-theme^="catppuccin-"] { color-scheme: light; --figure-bg: #fff; --ink: #000; --panel: #fff; --edge: #999; --figure-blue: initial; --figure-orange: initial; --figure-red: initial; --links: currentColor;
+    --code-keyword: initial; --code-string: initial; --code-number: initial; --code-type: initial; --code-function: initial; --code-comment: initial;
+    --cf-note: initial; --cf-key: initial; --cf-warning: initial; --cf-danger: initial; --cf-accent: initial; --cf-sign: initial; --cf-tint: initial; --cf-line-tint: initial; --cf-panel: initial; --cf-frame: initial; }
+}
