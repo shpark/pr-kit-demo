@@ -12,3 +12,10 @@ class Ring:
 
     def get(self):
         return self.items.pop(0)
+
+    def drain(self, n):
+        """Remove and return up to n of the oldest items, oldest first."""
+        out = []
+        for _ in range(min(n, len(self.items))):
+            out.append(self.items.pop(0))
+        return out
