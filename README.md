@@ -5,4 +5,6 @@ Pull requests that are reviewed and answered by Claude Code sessions, with [pr-k
 - Comments that end with 🤖 **pr-kit** were written by a session, under the account of the owner.
 - Comments that start with `/r`, `/a`, `?r`, `?a` or `!a` are commands of the owner.
 
+What the reviews found that must always hold is collected in the [invariant catalog](https://shpark.github.io/pr-kit-demo/).
+
 [How the agents work together](https://shpark.github.io/skills/)
