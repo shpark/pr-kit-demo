@@ -12,3 +12,6 @@ class Ring:
 
     def get(self):
         return self.items.pop(0)
+
+    def clear(self):
+        self.items = []
